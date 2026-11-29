@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKI Engine · Live</title>
+<meta name="description" content="Two classic N64 wrestling games, rebuilt as one modern engine. The whole story, broadcast live from the arena.">
+<meta property="og:title" content="AKI Engine · Live">
+<meta property="og:description" content="Two classic N64 wrestling games, rebuilt as one modern engine. Follow every match of the rebuild.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sir-antonic.github.io/aki-engine/">
+<meta property="og:image" content="https://sir-antonic.github.io/aki-engine/media/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305070b'/%3E%3Crect x='5' y='5' width='22' height='22' fill='none' stroke='%23ffc233' stroke-width='3'/%3E%3Ctext x='16' y='22' font-family='Impact,Arial Narrow,sans-serif' font-size='16' font-style='italic' text-anchor='middle' fill='%23f2f4f8'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #07080a; --ink: #0f1115; --line: rgba(255, 255, 255, .12);
+    --white: #f5f5f2; --dim: #9aa0aa; --accent: #ffd60a;
+    --blue: #3aa8ff; --red: #ff4b4b;
+    --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --body: Inter, system-ui, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--black); color: var(--white); font: 16px/1.55 var(--body); }
+  canvas#stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+  #shade { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: var(--black); opacity: 0; transition: opacity .5s; }
+  main { position: relative; z-index: 2; }
+  #slate { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: var(--black); transition: opacity .6s, visibility .6s; }
+  #slate .go { font: 800 italic clamp(48px, 9vw, 120px)/.9 var(--cond); text-transform: uppercase; }
+  #slate .load { height: 4px; margin-top: 18px; background: rgba(255, 255, 255, .1); }
+  #slate .load i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  body.live #slate { opacity: 0; visibility: hidden; }
+
+  /* ---------- the broadcast "bugs" that stay on screen */
+  .bug { position: fixed; z-index: 5; font: 800 italic 15px/1 var(--cond); letter-spacing: .06em; text-transform: uppercase; }
+  #live { top: 18px; left: 18px; display: flex; align-items: stretch; }
+  #live b { background: var(--accent); color: var(--black); padding: 7px 10px 6px; }
+  #live span { background: var(--black); padding: 7px 12px 6px; border: 1px solid var(--line); border-left: 0; }
+  #live i { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--red);
+    vertical-align: 1px; animation: blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  #score { top: 18px; right: 18px; display: flex; background: var(--black); border: 1px solid var(--line); }
+  #score div { padding: 7px 12px 6px; display: flex; gap: 8px; align-items: baseline; }
+  #score div + div { border-left: 1px solid var(--line); }
+  #score em { font-style: italic; color: var(--dim); font-weight: 600; }
+  #score .vp { box-shadow: inset 0 3px 0 var(--blue); }
+  #score .nm { box-shadow: inset 0 3px 0 var(--red); }
+  #score .all { color: var(--accent); }
+
+  /* ---------- replay picture-in-picture */
+  #replay { position: fixed; z-index: 4; top: 64px; right: 46px; width: min(340px, 30vw); margin: 0; background: var(--black);
+    border: 1px solid var(--line); opacity: 0; transform: translateY(-8px); transition: opacity .4s, transform .4s; pointer-events: none; }
+  #replay.on { opacity: 1; transform: none; pointer-events: auto; }
+  #replay img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #000; }
+  #replay figcaption { display: flex; gap: 8px; align-items: baseline; padding: 6px 8px 7px; font-size: 13px; color: var(--dim); }
+  #replay figcaption b { flex: none; background: var(--accent); color: var(--black); padding: 2px 7px 1px; font: 800 italic 13px var(--cond);
+    letter-spacing: .08em; text-transform: uppercase; }
+  #replay figcaption span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- progress rail */
+  #rail { position: fixed; z-index: 4; right: 14px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 3px; }
+  #rail button { position: relative; width: 14px; height: 8px; padding: 0; border: 0; background: rgba(255, 255, 255, .22); cursor: pointer; }
+  #rail button.sec { height: 14px; margin: 4px 0; background: rgba(255, 255, 255, .1); border: 1px solid var(--line); }
+  #rail button.done { background: rgba(255, 214, 10, .45); }
+  #rail button.on { background: var(--accent); width: 22px; margin-left: -8px; }
+  #rail button::after { content: attr(aria-label); position: absolute; right: 26px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: var(--black); border: 1px solid var(--line); padding: 3px 8px; font: 800 italic 13px var(--cond); letter-spacing: .06em;
+    text-transform: uppercase; color: var(--white); opacity: 0; pointer-events: none; transition: opacity .15s; }
+  #rail button:hover::after, #rail button:focus-visible::after { opacity: 1; }
+
+  /* ---------- square tooltip */
+  #tip { position: fixed; z-index: 6; max-width: 320px; padding: 9px 12px 10px; background: var(--black); border: 1px solid var(--line);
+    border-left: 4px solid var(--accent); font-size: 13px; line-height: 1.45; pointer-events: none; opacity: 0; transition: opacity .12s; }
+  #tip.on { opacity: 1; }
+  #tip b { display: block; font: 800 italic 19px/1.05 var(--cond); text-transform: uppercase; }
+  #tip .k { color: var(--dim); font: 12px ui-monospace, Consolas, monospace; margin: 2px 0 6px; }
+  #tip p { margin: 0; color: var(--white); }
+
+  /* ---------- opening */
+  #open { height: 100vh; display: flex; align-items: flex-end; padding: 0 0 9vh; }
+  .third { margin-left: 6vw; max-width: min(760px, 88vw); }
+  .third .tag { display: inline-block; background: var(--accent); color: var(--black); font: 800 italic 15px/1 var(--cond);
+    letter-spacing: .08em; text-transform: uppercase; padding: 7px 12px 6px; }
+  .third .main { background: var(--white); color: var(--black); padding: 10px 18px 8px; }
+  .third .main h1, .third .main h2 { margin: 0; font: 800 italic clamp(40px, 7vw, 88px)/.9 var(--cond); text-transform: uppercase; letter-spacing: -.005em; }
+  .third .sub { background: rgba(7, 8, 10, .92); padding: 12px 18px 14px; border-left: 4px solid var(--accent); }
+  #open .big { font: 800 italic clamp(56px, 11vw, 150px)/.85 var(--cond); letter-spacing: -.01em; }
+  #open .big small { font-size: .32em; color: var(--dim); letter-spacing: .02em; }
+  #open .sub p { margin: 6px 0 0; color: var(--dim); }
+  .cue { margin-top: 18px; font: 600 14px var(--cond); letter-spacing: .3em; text-transform: uppercase; color: var(--dim); }
+  .cue::after { content: ""; display: block; width: 1px; height: 36px; margin: 8px 0 0 4px; background: var(--dim); animation: drop 1.8s infinite; transform-origin: top; }
+  @keyframes drop { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* ---------- chapters as lower thirds */
+  .chap { min-height: 92vh; display: flex; align-items: flex-end; padding-bottom: 10vh; }
+  .chap .third { opacity: 0; transform: translateX(-24px); transition: opacity .5s, transform .5s; }
+  .chap.on .third { opacity: 1; transform: none; }
+  .chap .main h2 { font-size: clamp(34px, 5vw, 64px); }
+  .chap .sub p { margin: 0; }
+  .chap .sub .line { color: var(--dim); font-size: 15px; margin-bottom: 8px; }
+  .chap .rest { display: none; margin-top: 10px; }
+  .chap .rest h4 { margin: 12px 0 2px; font: 800 13px var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .chap.open .rest { display: block; }
+  .more { margin-top: 10px; background: none; border: 0; padding: 0; color: var(--accent); font: 800 14px var(--cond);
+    letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+  .chap .story { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .chap.open .story { display: block; }
+  .chap .stat { display: flex; gap: 18px; margin-top: 12px; font: 600 14px var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .chap .stat b { color: var(--white); font-size: 18px; }
+
+  /* ---------- solid sections */
+  .slab { position: relative; background: var(--black); padding: 12vh 6vw; border-top: 1px solid var(--line); }
+  .slab > header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 36px; flex-wrap: wrap; }
+  .slab h2 { margin: 0; font: 800 italic clamp(44px, 7vw, 96px)/.9 var(--cond); text-transform: uppercase; }
+  .slab header p { margin: 0; color: var(--dim); max-width: 46ch; }
+  .kicker { font: 800 14px var(--cond); letter-spacing: .3em; text-transform: uppercase; color: var(--accent); }
+
+  /* tale of the tape */
+  .tape { display: grid; grid-template-columns: 1fr auto 1fr; max-width: 1080px; }
+  .tape .side { padding: 22px 26px; background: var(--ink); }
+  .tape .vp { border-top: 6px solid var(--blue); }
+  .tape .nm { border-top: 6px solid var(--red); text-align: right; }
+  .tape .side h3 { margin: 0 0 18px; font: 800 italic clamp(26px, 3.4vw, 44px)/.95 var(--cond); text-transform: uppercase; }
+  .tape .corner { font: 600 13px var(--cond); letter-spacing: .26em; text-transform: uppercase; color: var(--dim); }
+  .tape .val { font: 800 italic clamp(40px, 5vw, 68px)/1 var(--cond); }
+  .tape .mid { display: grid; grid-auto-rows: 1fr; align-items: center; padding: 104px 18px 0; text-align: center;
+    font: 600 13px var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+  .tape .rows { display: grid; grid-auto-rows: 1fr; gap: 4px; }
+  .tape .row { display: flex; align-items: center; min-height: 76px; border-top: 1px solid var(--line); }
+  .tape .nm .row { justify-content: flex-end; }
+  .tape .note { font: 500 13px/1.3 var(--cond); letter-spacing: .04em; color: var(--dim); margin-top: 4px; }
+  .tape .parts { font: 600 15px/1.45 var(--cond); letter-spacing: .03em; color: var(--dim); }
+  .tape .parts b { color: var(--white); font-weight: 800; }
+  .meter { height: 6px; background: rgba(255, 255, 255, .08); margin-top: 6px; }
+  .meter i { display: block; height: 100%; }
+  .vp .meter i { background: var(--blue); }
+  .nm .meter i { background: var(--red); margin-left: auto; }
+
+  /* fight card */
+  .card { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px; background: var(--line); border: 2px solid var(--line); }
+  .bout { background: var(--black); padding: 16px 18px 18px; text-align: left; color: inherit; border: 0; cursor: pointer; font: inherit;
+    display: flex; flex-direction: column; gap: 6px; min-height: 150px; transition: background .2s; }
+  .bout:hover, .bout:focus-visible { background: var(--ink); }
+  .bout .no { font: 800 13px var(--cond); letter-spacing: .24em; text-transform: uppercase; color: var(--dim); }
+  .bout h3 { margin: 0; font: 800 italic 28px/.95 var(--cond); text-transform: uppercase; }
+  .bout .res { margin-top: auto; display: flex; justify-content: space-between; align-items: center;
+    font: 600 13px var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .bout .won { color: var(--black); background: var(--accent); padding: 3px 8px 2px; font-weight: 800; }
+  .bout.main-event { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 18px; }
+  .bout.main-event h3 { font-size: clamp(30px, 4vw, 48px); }
+  .bout.main-event .won { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+
+  /* mat explorer */
+  #mat { min-height: 100vh; background: linear-gradient(var(--black), rgba(7, 8, 10, .0) 30%, rgba(7, 8, 10, 0) 70%, var(--black)); }
+  #mat header > div, #mat header p { background: rgba(7, 8, 10, .82); padding: 10px 14px; }
+  #mat { pointer-events: none; }
+  #mat .finder, #mat header { pointer-events: auto; }
+  #mat .finder { max-width: 520px; background: rgba(7, 8, 10, .9); border: 1px solid var(--line); padding: 18px; }
+  #mat label { display: block; font: 800 13px var(--cond); letter-spacing: .24em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; }
+  #q { width: 100%; padding: 12px 14px; font: 18px var(--body); background: var(--ink); color: var(--white); border: 1px solid var(--line); border-radius: 0; }
+  #q:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  #hits { list-style: none; margin: 12px 0 0; padding: 0; max-height: 240px; overflow: auto; }
+  #hits li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  #hits li span { color: var(--dim); font: 12px ui-monospace, Consolas, monospace; }
+  .legend { display: flex; gap: 18px; margin-top: 14px; font: 600 13px var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: 0; }
+
+  footer { position: relative; z-index: 2; background: var(--black); padding: 40px 6vw 60px; color: var(--dim); font-size: 14px; border-top: 1px solid var(--line); }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @media (max-width: 720px) {
+    #rail { display: none; }
+    #replay { top: 54px; right: 12px; width: 44vw; }
+    #replay figcaption span { display: none; }
+    #score { top: auto; bottom: 0; right: 0; left: 0; justify-content: center; font-size: 13px; }
+    #live { top: 12px; left: 12px; font-size: 13px; }
+    .third { margin-left: 12px; margin-right: 12px; max-width: none; }
+    #open { padding-bottom: 14vh; }
+    .chap { padding-bottom: 12vh; }
+    .tape { grid-template-columns: 1fr 1fr; }
+    .tape .mid { display: none; }
+    .tape .row { flex-direction: column; align-items: flex-start; justify-content: center; min-height: 84px; }
+    .tape .nm .row { align-items: flex-end; }
+    .tape .row::before { content: attr(data-l); font: 600 11px var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+    .tape .side { padding: 16px; }
+    .slab { padding: 10vh 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="slate" role="status"><div><div class="kicker">Stand by</div><div class="go">Going live</div><div class="load"><i id="loadbar"></i></div></div></div>
+<div id="shade"></div>
+
+<div id="live" class="bug"><b>AKI Engine</b><span><i></i>Live</span></div>
+<div id="score" class="bug" aria-label="Functions rebuilt so far"></div>
+<figure id="replay" aria-live="polite"><a target="_blank" rel="noopener"><img alt=""></a><figcaption><b>Replay</b><span></span></figcaption></figure>
+<nav id="rail" aria-label="Jump through the show"></nav>
+<div id="tip" role="tooltip"></div>
+
+<main>
+  <section id="open">
+    <div class="third">
+      <div class="tag">Two N64 wrestling games · one new engine</div>
+      <div class="main"><h1>The rebuild is on</h1></div>
+      <div class="sub">
+        <div class="big"><span id="bigNum"></span> <small>/ <span id="bigAll"></span> functions rebuilt</small></div>
+        <p>Virtual Pro Wrestling 2 and WWF No Mercy, taken apart piece by piece and rebuilt to match the originals exactly.</p>
+      </div>
+      <div class="cue">Scroll to start the show</div>
+    </div>
+  </section>
+
+  <div id="chapters"></div>
+
+  <section class="slab" id="tape">
+    <header><div><div class="kicker">Tale of the tape</div><h2>Blue corner vs. red corner</h2></div>
+      <p>How far each game has come, side by side.</p></header>
+    <div class="tape" id="tapeGrid"></div>
+  </section>
+
+  <section class="slab" id="cardSec">
+    <header><div><div class="kicker">Tonight's card</div><h2>Every match so far</h2></div>
+      <p>Each match is one milestone. Pick one to jump back to that moment.</p></header>
+    <div class="card" id="card"></div>
+  </section>
+
+  <section class="slab" id="mat">
+    <header><div><div class="kicker">The mat</div><h2>Every function, one square</h2></div>
+      <p>Each square on the mat is one function from the original games. It rises when it has been rebuilt and checked against the original.</p></header>
+    <div class="finder">
+      <label for="q">Find a function</label>
+      <input id="q" type="search" placeholder="Try &quot;rope&quot;, &quot;roster&quot; or &quot;lzss&quot;" autocomplete="off">
+      <ul id="hits"></ul>
+      <div class="legend"><span><i style="background:var(--blue)"></i>VPW2</span><span><i style="background:var(--red)"></i>No Mercy</span><span><i style="background:var(--accent)"></i>Match</span></div>
+    </div>
+  </section>
+</main>
+<footer>AKI Engine progress · <a href="classic.html" style="color:var(--white)">Open the classic 3D view</a> (walk the arena, pull the ropes)</footer>
+
+<script src="data.js"></script>
+<script src="journey.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+const D = window.AKI_PROGRESS, J = window.AKI_JOURNEY || [];
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+const N = D.commits.length;
+const [VP, NM] = ['vpw2', 'nomercy'].map(id => D.games.find(g => g.id === id) || D.games[0]);
+const doneAt = i => VP.covered[i].length + NM.covered[i].length;
+const ALL = VP.total + NM.total;
+
+// ---------------- chapters (same journey.js, told as matches)
+const chapters = [];
+{
+  let last = -1;
+  const find = h => D.commits.findIndex(c => c.h.startsWith(h));
+  J.filter(j => j.upTo).map(j => ({ ...j, end: find(j.upTo) })).filter(j => j.end > last)
+    .sort((a, b) => a.end - b.end).forEach(j => { if (j.end > last) { chapters.push({ ...j, start: last + 1 }); last = j.end; } });
+  J.filter(j => !j.upTo).forEach(j => chapters.push({ ...j, start: N, end: N - 1, future: true }));
+}
+
+// each match plays in the venue of the game it moved forward most (ties keep the last venue)
+{
+  let venue = 'nm_0';
+  chapters.forEach(ch => {
+    if (!ch.future) {
+      const was = i => i >= 0 ? i : null, s0 = was(ch.start - 1);
+      const vp = VP.covered[ch.end].length - (s0 === null ? 0 : VP.covered[s0].length);
+      const nm = NM.covered[ch.end].length - (s0 === null ? 0 : NM.covered[s0].length);
+      if (vp > nm) venue = 'vp_0'; else if (nm > vp) venue = 'nm_0';
+    }
+    ch.venue = venue;
+  });
+}
+
+// ---------------- score bug + opening number
+$('score').innerHTML = `<div class="vp"><em>VPW2</em> ${fmt(VP.covered[N - 1].length)}</div>` +
+  `<div class="nm"><em>No Mercy</em> ${fmt(NM.covered[N - 1].length)}</div>` +
+  `<div class="all"><em>All</em> ${fmt(doneAt(N - 1))} / ${fmt(ALL)}</div>`;
+$('bigNum').textContent = fmt(doneAt(N - 1)); $('bigAll').textContent = fmt(ALL);
+
+// ---------------- chapter sections
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const dateOf = ch => ch.future ? 'Coming up' : new Date(D.commits[ch.end].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+$('chapters').innerHTML = chapters.map((ch, k) => `
+  <section class="chap" id="match-${k + 1}" data-k="${k}">
+    <div class="third">
+      <div class="tag">${ch.future ? 'Main event · next' : `Match ${k + 1} · ${dateOf(ch)}`}</div>
+      <div class="main"><h2>${esc(ch.title)}</h2></div>
+      <div class="sub">
+        <p class="line">${esc(ch.tagline)}</p>
+        <p class="story">${esc(ch.story)}</p>
+        <div class="rest">${ch.inGame ? `<h4>In the game</h4><p>${esc(ch.inGame)}</p>` : ''}${ch.why ? `<h4>Why it matters</h4><p>${esc(ch.why)}</p>` : ''}</div>
+        ${ch.inGame || ch.why ? '<button class="more" type="button">Read more</button>' : ''}
+        ${ch.future ? '' : `<div class="stat"><span><b>${fmt(doneAt(ch.end))}</b> rebuilt by then</span><span><b>${ch.end - ch.start + 1}</b> ${ch.end === ch.start ? 'step' : 'steps'} of work</span></div>`}
+      </div>
+    </div>
+  </section>`).join('');
+document.querySelectorAll('.chap .more').forEach(b => b.onclick = () => {
+  const s = b.closest('.chap'); s.classList.toggle('open'); b.textContent = s.classList.contains('open') ? 'Show less' : 'Read more';
+});
+
+// ---------------- tale of the tape
+{
+  const lines = Object.values(D.commits[N - 1].core || {}).reduce((a, b) => a + b, 0);
+  const firstVP = VP.covered.findIndex(c => c.length), firstNM = NM.covered.findIndex(c => c.length);
+  const day = i => new Date(D.commits[i].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const lastDate = new Date(D.commits[N - 1].date), weekAgo = lastDate - 7 * 864e5;
+  const wk = D.commits.findIndex(c => new Date(c.date) >= weekAgo);
+  const ROWS = ['Rebuilt', 'In the game', 'Done', 'Code done', 'By part', 'Last 7 days', 'First piece', 'Latest piece'];
+  const side = (g, cls, corner, first) => {
+    const cov = g.covered[N - 1], n = cov.length, pct = n / g.total * 100;
+    const size = g.size || [], part = g.part || [], parts = g.parts || [];
+    const insAll = size.reduce((a, b) => a + b, 0), insDone = cov.reduce((a, i) => a + (size[i] || 0), 0);
+    const per = parts.map((nm, k) => {
+      const all = part.filter(p => p === k).length, done = cov.filter(i => part[i] === k).length;
+      return `${esc(nm)} <b>${fmt(done)}</b> / ${fmt(all)}`;
+    }).join('<br>');
+    const week = wk > 0 ? n - g.covered[wk - 1].length : n;
+    let latest = -1;
+    for (let i = N - 1; i > 0; i--) if (g.covered[i].length > g.covered[i - 1].length) { latest = i; break; }
+    const row = (l, v, note) => `<div class="row" data-l="${l}"><div><div class="val">${v}</div>${note ? `<div class="note">${note}</div>` : ''}</div></div>`;
+    return `<div class="side ${cls}"><div class="corner">${corner}</div><h3>${esc(g.name.replace(/ \(.*$/, ''))}</h3><div class="rows">
+      <div class="row" data-l="Rebuilt"><div><div class="val">${fmt(n)}</div><div class="meter"><i style="width:${Math.max(pct, .6)}%"></i></div><div class="note">functions rebuilt and checked against the original</div></div></div>
+      ${row('In the game', fmt(g.total), 'functions in the original cartridge')}
+      ${row('Done', pct.toFixed(1) + '%', 'of every function, menus included')}
+      ${insAll ? row('Code done', (insDone / insAll * 100).toFixed(1) + '%', `${fmt(insDone)} of ${fmt(insAll)} instructions: big functions weigh more`) : row('Code done', '—', '')}
+      <div class="row" data-l="By part"><div class="parts">${per || '—'}</div></div>
+      ${row('Last 7 days', '+' + fmt(week), 'functions rebuilt this past week')}
+      ${row('First piece', first >= 0 ? day(first) : '—', 'the first function rebuilt')}
+      ${row('Latest piece', latest >= 0 ? day(latest) : '—', latest >= 0 ? `the newest rebuilt function landed then` : '')}
+    </div></div>`;
+  };
+  $('tapeGrid').innerHTML = side(VP, 'vp', 'Blue corner', firstVP) +
+    `<div class="mid">${ROWS.map(r => `<div>${r}</div>`).join('')}</div>` +
+    side(NM, 'nm', 'Red corner', firstNM);
+  $('tapeGrid').insertAdjacentHTML('afterend', `<p style="color:var(--dim);margin:18px 0 0">Shared engine so far: <b style="color:var(--white)">${fmt(lines)}</b> lines in ${D.modules.length} parts.</p>`);
+}
+
+// ---------------- fight card
+$('card').innerHTML = chapters.map((ch, k) => `
+  <button class="bout${ch.future ? ' main-event' : ''}" type="button" data-k="${k}">
+    <span class="no">${ch.future ? 'Main event' : `Match ${k + 1}`}</span>
+    <h3>${esc(ch.title)}</h3>
+    <span class="res"><span>${dateOf(ch)}</span><span class="won">${ch.future ? 'Next up' : 'Verified'}</span></span>
+  </button>`).join('');
+$('card').onclick = e => { const b = e.target.closest('.bout'); if (b) $(`match-${+b.dataset.k + 1}`).scrollIntoView(); };
+
+// ---------------- the stage: the real arena, the function mat, a broadcast camera
+const canvas = $('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 720 ? 1.5 : 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#07080a');
+scene.fog = new THREE.Fog('#07080a', 30, 70);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+scene.add(new THREE.HemisphereLight('#c9d4ff', '#16110a', 0.9));
+const spot = new THREE.SpotLight('#fff3dc', 120, 40, 0.55, 0.6, 1.4);
+spot.position.set(0, 18, 0); scene.add(spot, spot.target);
+const fill = new THREE.DirectionalLight('#9fb6ff', 0.6); fill.position.set(-10, 8, 12); scene.add(fill);
+
+const S = 1 / 100;                              // the game's units to metres-ish
+const WRAP = c => c & 2 ? THREE.ClampToEdgeWrapping : c & 1 ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
+let matY = 90 * S;
+const arenaCache = {}, loadingMgr = new THREE.LoadingManager();
+let arenaNow = null, arenaWant = 'nm_0';
+function loadArena(key) {
+  return arenaCache[key] ??= fetch(`media/arenas/${key}.json`).then(r => r.json()).then(r => {
+    const loader = new THREE.TextureLoader(loadingMgr);
+    const mats = r.textures.map(t => {
+      const tex = loader.load(t.png); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false;
+      tex.wrapS = WRAP(t.cms); tex.wrapT = WRAP(t.cmt); tex.anisotropy = 4;
+      return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, alphaTest: 0.5, side: THREE.DoubleSide });
+    });
+    const plain = new THREE.MeshStandardMaterial({ color: '#2a2e38', side: THREE.DoubleSide });
+    const g = new THREE.Group();
+    for (const p of r.pieces) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(p.pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(p.uv, 2));
+      geo.setIndex(p.idx); geo.computeVertexNormals();
+      g.add(new THREE.Mesh(geo, p.tex >= 0 ? mats[p.tex] : plain));
+    }
+    g.scale.setScalar(S);   // the mat sits at 90 game units in every arena, as in the main page
+    return g;
+  });
+}
+// a straight cut between venues, the way a broadcast cuts between cameras
+function showArena(key) {
+  arenaWant = key;
+  loadArena(key).then(g => {
+    if (arenaWant !== key || arenaNow === g) return;
+    if (arenaNow) scene.remove(arenaNow);
+    scene.add(g); arenaNow = g;
+    if (key === 'nm_0' && !document.body.classList.contains('live')) goLive();
+  }).catch(() => goLive());
+}
+showArena('nm_0');
+loadArena('vp_0');   // warm the second venue so the first cut is instant
+
+// ropes: bottom red, middle white, top blue, strung between the turnbuckles like the main page
+{
+  const P = 221 * S, H = [145, 175, 205].map(y => y * S), C = ['#ff4b4b', '#f2f4f8', '#3aa8ff'];
+  const corners = [[-P, -P], [P, -P], [P, P], [-P, P]];
+  corners.forEach(([x, z], i) => {
+    const [x2, z2] = corners[(i + 1) % 4];
+    H.forEach((y, k) => {
+      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(x, y, z),
+        new THREE.Vector3((x + x2) / 2, y - 0.03, (z + z2) / 2), new THREE.Vector3(x2, y, z2));   // a little sag
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.022, 8),
+        new THREE.MeshStandardMaterial({ color: C[k], roughness: 0.45 })));
+    });
+  });
+}
+
+// one square per function: VPW2 on one half of the mat, No Mercy on the other
+const HALF = 2.6, cols = 72, rowsPer = [Math.ceil(VP.total / cols), Math.ceil(NM.total / cols)];
+const cell = (2 * HALF) / cols, total = VP.total + NM.total;
+const field = new THREE.InstancedMesh(new THREE.BoxGeometry(cell * 0.78, 1, cell * 0.78),
+  new THREE.MeshStandardMaterial({ roughness: 0.6, emissiveIntensity: 0.0 }), total);
+field.position.y = matY + 0.001;
+scene.add(field);
+const cells = [];   // {g, idx, x, z}
+[[VP, -1], [NM, 1]].forEach(([g, sideZ], gi) => {
+  for (let i = 0; i < g.total; i++) {
+    const r = Math.floor(i / cols), c = i % cols;
+    const x = -HALF + (c + 0.5) * cell, z = sideZ * ((r + 0.5) * cell * (HALF / (rowsPer[gi] * cell)) * 1.0);
+    cells.push({ g, i, x, z, gi });
+  }
+});
+const colVP = new THREE.Color('#3aa8ff'), colNM = new THREE.Color('#ff4b4b'), colOff = new THREE.Color('#4a4f5a'), colHit = new THREE.Color('#ffd60a');
+const m4 = new THREE.Matrix4(), tmpC = new THREE.Color();
+let litNow = -1, hits = new Set(), fresh = new Set(), flash = 0;
+const height = new Float32Array(total), want = new Float32Array(total);
+// commit: what is rebuilt by then; since: the commit before the chapter, so its own squares pop
+function setLit(commit, since = commit) {
+  if (commit === litNow && since === commit) return; litNow = commit;
+  const on = [new Set(VP.covered[commit]), new Set(NM.covered[commit])];
+  const before = since < commit ? [new Set(since >= 0 ? VP.covered[since] : []), new Set(since >= 0 ? NM.covered[since] : [])] : null;
+  fresh = new Set();
+  cells.forEach((c, n) => {
+    want[n] = on[c.gi].has(c.i) ? 0.12 + ((c.i * 37) % 11) / 100 : 0.012;   // not yet rebuilt: a thin tile lying on the mat
+    if (before && want[n] > 0.05 && !before[c.gi].has(c.i)) { fresh.add(n); height[n] = 0.012; }
+  });
+  flash = fresh.size ? 1 : 0;
+}
+const colFlash = new THREE.Color('#ffffff');
+function drawField(dt) {
+  const k = 1 - Math.exp(-dt * 6);
+  if (flash > 0) flash = Math.max(0, flash - dt / 3.5);   // the new squares glow, then settle
+  cells.forEach((c, n) => {
+    const pop = fresh.has(n) ? flash : 0;
+    const target = hits.has(n) ? 0.45 : want[n] + pop * 0.45;
+    height[n] += (target - height[n]) * k;
+    const h = Math.max(height[n], 0.012);
+    m4.makeScale(1, h, 1).setPosition(c.x, h / 2, c.z);
+    field.setMatrixAt(n, m4);
+    const lit = want[n] > 0.05;
+    tmpC.copy(hits.has(n) ? colHit : lit ? (c.gi ? colNM : colVP) : colOff);
+    if (pop) tmpC.lerp(colHit, Math.min(1, pop * 1.4));
+    field.setColorAt(n, tmpC);
+  });
+  field.instanceMatrix.needsUpdate = true; if (field.instanceColor) field.instanceColor.needsUpdate = true;
+}
+setLit(N - 1);
+
+// ---------------- camera shots: each section asks for one, the camera eases there
+const shots = {
+  open:  k => ({ a: performance.now() / 22000, r: 13, y: 5.2, look: 0.6 }),
+  chap:  k => ({ a: 0.6 + k * 0.42, r: 9.5 - (k % 3) * 1.4, y: 3.2 + (k % 4) * 0.9, look: 0.9 }),
+  tape:  () => ({ a: Math.PI / 2, r: 11, y: 2.4, look: 1.4 }),
+  card:  () => ({ a: Math.PI, r: 14, y: 7, look: 0.4 }),
+  mat:   () => ({ a: 0.0001, r: 0.6, y: 9.5, look: 0 }),
+};
+let shot = shots.open, shotK = 0, cur = { a: 0, r: 13, y: 5.2, look: 0.6 };
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const el = e.target;
+  if (el.classList.contains('chap')) {
+    document.querySelectorAll('.chap.on').forEach(c => c !== el && c.classList.remove('on'));
+    el.classList.add('on');
+    shot = shots.chap; shotK = +el.dataset.k;
+    const ch = chapters[shotK];
+    if (ch.future) setLit(N - 1); else setLit(ch.end, ch.start - 1);
+    showArena(ch.venue); showReplay(ch); railOn(shotK);
+  } else {
+    shot = shots[el.id === 'cardSec' ? 'card' : el.id] || shots.open; if (el.id !== 'open') setLit(N - 1);
+    showReplay(null); railOn(el.id); if (el.id === 'open' || el.id === 'mat') showArena('nm_0');
+  }
+  $('shade').style.opacity = el.id === 'tape' || el.id === 'cardSec' ? 0.86 : 0;
+}), { rootMargin: '-45% 0px -45% 0px' });
+document.querySelectorAll('#open, .chap, #tape, #cardSec, #mat').forEach(s => io.observe(s));
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function goLive() { $('loadbar').style.width = '100%'; setTimeout(() => document.body.classList.add('live'), 250); }
+loadingMgr.onProgress = (_, done, all) => { $('loadbar').style.width = (done / all * 100) + '%'; };
+setTimeout(goLive, 8000);   // never hold the show for a slow texture
+
+// ---------------- mat search
+const index = [];
+[[VP, 0], [NM, 1]].forEach(([g, gi]) => Object.entries(g.names || {}).forEach(([i, name]) => index.push({ name, gi, i: +i, addr: g.funcs?.[+i] })));
+const offset = [0, VP.total];
+$('q').addEventListener('input', () => {
+  const q = $('q').value.trim().toLowerCase();
+  const found = q.length < 2 ? [] : index.filter(f => f.name.toLowerCase().includes(q));
+  hits = new Set(found.map(f => offset[f.gi] + f.i));
+  $('hits').innerHTML = found.slice(0, 40).map(f => `<li>${esc(f.name)}<span>${f.gi ? 'No Mercy' : 'VPW2'}${f.addr ? ' · ' + (f.addr >>> 0).toString(16).toUpperCase() : ''}</span></li>`).join('')
+    || (q.length >= 2 ? '<li>No rebuilt function matches that yet.</li>' : '');
+});
+
+// ---------------- replay box: the chapter's pictures, one after another
+let replayTimer = 0;
+function showReplay(ch) {
+  clearInterval(replayTimer);
+  const box = $('replay'), list = ch?.media || [];
+  if (!list.length) { box.classList.remove('on'); return; }
+  let n = 0;
+  const show = () => {
+    const m = list[n++ % list.length];
+    box.querySelector('img').src = `media/${encodeURIComponent(m.file)}`;
+    box.querySelector('a').href = `media/${encodeURIComponent(m.file)}`;
+    box.querySelector('img').alt = m.caption || '';
+    box.querySelector('span').textContent = m.caption || '';
+  };
+  show(); box.classList.add('on');
+  if (list.length > 1 && !calm.matches) replayTimer = setInterval(show, 4500);
+}
+
+// ---------------- progress rail: every match, plus the sections after the show
+{
+  const rail = $('rail');
+  const add = (label, target, cls, key) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = cls || '';
+    b.setAttribute('aria-label', label); b.dataset.key = key;
+    b.onclick = () => $(target).scrollIntoView(); rail.append(b);
+  };
+  add('Opening', 'open', 'sec', 'open');
+  chapters.forEach((ch, k) => add(`${ch.future ? 'Main event' : `Match ${k + 1}`}: ${ch.title}`, `match-${k + 1}`, '', k));
+  add('Tale of the tape', 'tape', 'sec', 'tape');
+  add('Every match', 'cardSec', 'sec', 'cardSec');
+  add('The mat', 'mat', 'sec', 'mat');
+}
+function railOn(key) {
+  const bs = [...$('rail').children], at = bs.findIndex(b => b.dataset.key === String(key));
+  bs.forEach((b, i) => { b.classList.toggle('on', i === at); b.classList.toggle('done', i < at); });
+}
+
+// ---------------- point at a square (in the mat section) to see what it is
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+const notes = {};
+(D.rundowns || []).forEach(r => { notes[r.key] = r; });
+const hex = a => a ? (a >>> 0).toString(16).toUpperCase() : '';
+function pointAt(x, y, tap) {
+  const tip = $('tip');
+  if (shot !== shots.mat || (document.elementFromPoint(x, y)?.closest('.finder, header, .bug'))) { tip.classList.remove('on'); return; }
+  ptr.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObject(field)[0];
+  if (!hit) { tip.classList.remove('on'); return; }
+  const c = cells[hit.instanceId], name = c.g.names?.[c.i], note = name && notes[name];
+  const game = c.gi ? 'WWF No Mercy' : 'Virtual Pro Wrestling 2', built = want[hit.instanceId] > 0.05;
+  tip.innerHTML = `<b>${esc(note?.title || name || (built ? 'Rebuilt function' : 'Not rebuilt yet'))}</b>` +
+    `<div class="k">${game}${c.g.funcs?.[c.i] ? ' · ' + hex(c.g.funcs[c.i]) : ''}${name ? ' · ' + esc(name) : ''}</div>` +
+    (note?.what ? `<p>${esc(note.what)}</p>` : built ? '' : '<p>Still waiting its turn.</p>');
+  tip.style.left = Math.min(x + 16, innerWidth - 340) + 'px';
+  tip.style.top = Math.min(y + 16, innerHeight - tip.offsetHeight - 12) + 'px';
+  tip.classList.add('on');
+}
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pointAt(e.clientX, e.clientY); });
+addEventListener('click', e => pointAt(e.clientX, e.clientY, true));
+addEventListener('scroll', () => $('tip').classList.remove('on'), { passive: true });
+
+// ---------------- loop
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = shot(shotK), k = calm.matches ? 1 : 1 - Math.exp(-dt * 1.6);
+  let da = t.a - cur.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+  cur.a += da * k; cur.r += (t.r - cur.r) * k; cur.y += (t.y - cur.y) * k; cur.look += (t.look - cur.look) * k;
+  camera.position.set(Math.cos(cur.a) * cur.r, cur.y, Math.sin(cur.a) * cur.r);
+  camera.lookAt(0, cur.look, 0);
+  drawField(dt);
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
