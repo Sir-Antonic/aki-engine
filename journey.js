@@ -648,6 +648,26 @@ window.AKI_JOURNEY = [
     look: 'ring',
   },
   {
+    upTo: 'e4896cd',
+    title: 'Behind the menus',
+    tagline: 'The screens before and after the bell: picking wrestlers, options, tournaments.',
+    story: 'Everything outside the ring lives in three separate chunks of code that No Mercy ' +
+           'swaps in and out of memory as you move between screens. Over 600 of their routines ' +
+           'are rebuilt now: the wrestler select and its cheat entries, the options and their ' +
+           'ranges, button layouts, the records and match history, tournaments and their ' +
+           'pairings, the calendar, the career score, the clock and the shaded boxes, lines ' +
+           'and textured panels the menus are drawn from. Each one was run side by side with ' +
+           'the original on thousands of made-up cases and gives the same answer and leaves ' +
+           'the same memory behind.',
+    inGame: 'The choices you make before a match, and the screens that sum it up after, now ' +
+            'come from rebuilt code that does exactly what No Mercy does.',
+    why: 'The menus are what turn the rebuilt match into a game you can play from the title ' +
+         'screen. The biggest part, the third of these chunks, is about 40% done; its rest ' +
+         'and the editor follow.',
+    modules: ['menu_ovl', 'ovl_c'],
+    look: 'ring',
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
