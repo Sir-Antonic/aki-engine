@@ -668,6 +668,28 @@ window.AKI_JOURNEY = [
     look: 'ring',
   },
   {
+    upTo: '46c465e',
+    title: 'Seeing the menus',
+    tagline: 'The original game\'s screens, drawn by our own tools.',
+    story: 'To check the rebuilt menus by eye, the project now needs pictures of what the ' +
+           'original draws. A new tool starts No Mercy\'s own code from power-on inside the ' +
+           'project\'s emulator, with the console\'s clock, controller and save chip stood in ' +
+           'for, and presses buttons on a script. Each frame, the game\'s drawing lists are ' +
+           'handed to a small renderer written for this, which paints the textures, text and ' +
+           '3D backdrops the way the console\'s graphics chip would. It walks through the legal ' +
+           'notice, the title, the Rumble Pak notice and into the exhibition menus.',
+    inGame: 'These are No Mercy\'s real screens, made by its original code and drawn without ' +
+            'the console or any other emulator.',
+    why: 'With the original\'s screens in hand, the rebuilt menus can be drawn the same way ' +
+         'and compared picture by picture.',
+    media: [
+      { file: 'nm_title_emulated.png', caption: 'The title screen, from the original code' },
+      { file: 'nm_exhibition_emulated.png', caption: 'Exhibition: the match types over the 3D locker room' },
+      { file: 'nm_arena_select_emulated.png', caption: 'Arena select with its preview' },
+    ],
+    look: 'screen',
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
