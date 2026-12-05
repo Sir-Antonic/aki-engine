@@ -690,6 +690,27 @@ window.AKI_JOURNEY = [
     look: 'screen',
   },
   {
+    upTo: 'b6c2bfe',
+    title: 'Our code inside the game',
+    tagline: 'The rebuilt menu code, running inside the original, frame for frame.',
+    story: 'The last of the menus\' second code block is now rebuilt, and the project\'s tools got a ' +
+           'round of speed-ups: checks that took two hours now take minutes. Then came a new test. ' +
+           'The original game runs from power-on in the project\'s emulator, but every routine already ' +
+           'rebuilt is handed over to our own version as the game reaches it, working on the game\'s ' +
+           'own memory. Through the legal notice, the logos and the opening\'s tunnel of names, ' +
+           'thousands of those calls a minute give pictures identical to the original\'s, pixel for pixel.',
+    inGame: 'These frames are drawn by the original game with our rebuilt menu routines doing their part ' +
+            'of the work. The first try found a mistake the usual checks could not see: some routines ' +
+            'handed on the place of a drawing list instead of where to find it. Fixed, every frame matches.',
+    why: 'Each routine was already checked on its own. Running them together inside the real game ' +
+         'checks how they fit together, which is what the finished engine will need.',
+    media: [
+      { file: 'intro_native.webp', caption: 'The opening\'s tunnel of names, drawn with our native routines' },
+      { file: 'intro_side_by_side.png', caption: 'The original code and ours: the same picture' },
+    ],
+    look: 'screen',
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
