@@ -711,6 +711,28 @@ window.AKI_JOURNEY = [
     look: 'screen',
   },
   {
+    upTo: 'b42f891',
+    title: 'Through the menus',
+    tagline: 'From the title screen to Superstar Select, with our code doing the menu work.',
+    story: 'Pressing on through the game with the rebuilt routines in place found three more mistakes ' +
+           'the usual checks could not see: the menu code kept talking to the title screen\'s code after ' +
+           'the game had swapped in the next screen\'s, and some routines were handed fewer details than ' +
+           'they need, which made START skip the Rumble Pak notice. A new tool reads the original code to ' +
+           'find every place where that could happen, and the checks now compare those details too. ' +
+           'The test can also start from a saved moment instead of switching the console on each time, ' +
+           'so a new screen takes seconds to reach.',
+    inGame: 'The title, the Rumble Pak notice, the main menu, Exhibition, the player, arena and rules ' +
+            'screens and Superstar Select, all drawn with our rebuilt menu routines and identical to ' +
+            'the original, pixel for pixel.',
+    why: 'Every screen is a new mix of routines working together; each one checked this way is one ' +
+         'the finished engine can be trusted to show the same.',
+    media: [
+      { file: 'menus_native.webp', caption: 'Title to Superstar Select, our menu routines at work' },
+      { file: 'superstar_select_native.png', caption: 'Superstar Select, matching the original exactly' },
+    ],
+    look: 'screen',
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
