@@ -733,6 +733,22 @@ window.AKI_JOURNEY = [
     look: 'screen',
   },
   {
+    upTo: 'c53c995',
+    title: 'The music player',
+    tagline: 'No Mercy\'s own music and sound player, rebuilt and checked piece by piece.',
+    story: 'The game plays its music from small scores: each voice reads notes, lengths and some forty ' +
+           'kinds of instructions (loops, tempo, vibrato, pan sweeps, envelopes, drum maps). Every one of ' +
+           'those instructions, the reader that steps through a score, and the player\'s frame that runs ' +
+           'all the voices are now rebuilt and compared with the original on thousands of made-up scores. ' +
+           'One routine turned out never to be used by the game at all, and was left out.',
+    inGame: 'Everything that decides which note sounds when, how loud, where in the stereo field and at ' +
+            'what pitch now runs on rebuilt code. What turns those decisions into actual sound (the ' +
+            'console\'s audio library) will be replaced by the new engine\'s own mixer.',
+    why: 'Music and sound effects will play exactly as they did, note for note, while the part that ' +
+         'makes the sound can be new and free of the console\'s limits.',
+    look: 'arena',
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
