@@ -22,6 +22,18 @@
    "story not written yet", so nothing goes missing if this file falls behind.
    export.py lists them when it runs.
 */
+// No Mercy's share done, worded from data.js (loaded first), so "The road ahead" never goes stale
+const AKI_NM_DONE = (() => {
+  const g = ((window.AKI_PROGRESS || {}).games || []).find(x => x.id === 'nomercy');
+  if (!g || !g.total) return { funcs: 'Much', code: 'much' };
+  const cov = g.covered[g.covered.length - 1], size = g.size || [];
+  const all = size.reduce((a, b) => a + b, 0), done = cov.reduce((a, i) => a + (size[i] || 0), 0);
+  const say = f => f >= 0.95 ? 'nearly all' : f >= 0.9 ? 'over nine tenths' : f >= 0.85 ? 'close to nine tenths' :
+    f >= 0.8 ? 'over four fifths' : f >= 0.75 ? 'about three quarters' : f >= 0.65 ? 'about two thirds' :
+    f >= 0.45 ? 'about half' : 'part';
+  const f = say(cov.length / g.total), c = all ? say(done / all) : 'much';
+  return { funcs: f[0].toUpperCase() + f.slice(1), code: c };
+})();
 window.AKI_JOURNEY = [
   {
     upTo: '6d4c455',
@@ -786,7 +798,7 @@ window.AKI_JOURNEY = [
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
-    story: 'About half of No Mercy\'s functions, and nearly two thirds of its code, have been ' +
+    story: AKI_NM_DONE.funcs + ' of No Mercy\'s functions, and ' + AKI_NM_DONE.code + ' of its code, have been ' +
            'rebuilt and verified so far; Virtual Pro Wrestling 2 is further behind. On the ring, ' +
            'each small square is one function; the raised, bright ones are done. ' +
            'Click one to see what it does.',
