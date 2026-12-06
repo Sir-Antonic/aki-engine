@@ -766,6 +766,23 @@ window.AKI_JOURNEY = [
     look: 'arena',
   },
   {
+    upTo: '7f7f6c7d',
+    title: 'The create-a-wrestler editor',
+    tagline: 'All of No Mercy\'s editor code, from the slot screen to the last menu, rebuilt and checked.',
+    story: 'The editor is the biggest single block of No Mercy: over three hundred routines for ' +
+           'picking a slot, building a wrestler\'s looks part by part, choosing moves and taunts, ' +
+           'setting stats and profiles, shopping in the SD Mall and saving to the memory pak. Every ' +
+           'one of them is now rebuilt and checked against the original, down to the frame driver ' +
+           'that runs the editor screen by screen and the slot screen where wrestlers are edited, ' +
+           'copied, swapped, deleted and saved.',
+    inGame: 'Opening Create-A-Wrestler, moving through its menus, previewing a wrestler on the ' +
+            'stage and saving the result now all run through rebuilt code.',
+    why: 'Wrestlers made in the editor are a big part of why people still play No Mercy. With ' +
+         'the whole editor rebuilt, it can later open up beyond the console\'s limits: more slots, ' +
+         'more parts, and both games\' pieces in one editor.',
+    look: 'screen',
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
@@ -773,7 +790,7 @@ window.AKI_JOURNEY = [
            'rebuilt and verified so far; Virtual Pro Wrestling 2 is further behind. On the ring, ' +
            'each small square is one function; the raised, bright ones are done. ' +
            'Click one to see what it does.',
-    inGame: 'Still to come: the menus and the editor, sound, and putting it all together as one ' +
+    inGame: 'Still to come: the last pieces of the match code, the console start-up, and putting it all together as one ' +
             'program that runs a match without the original game behind it.',
     why: 'The finish line is one new game for a modern computer: the wrestlers, arenas, editor ' +
          'parts and systems of both games together, each running through the newest version of ' +
