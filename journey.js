@@ -749,6 +749,23 @@ window.AKI_JOURNEY = [
     look: 'arena',
   },
   {
+    upTo: 'd5893bd',
+    title: 'Building the arena',
+    tagline: 'The game\'s core code that sets the stage: saves, sound start-up, scenery, ring, ropes and lights.',
+    story: 'Below the match and the menus sits a layer of shared code the whole game leans on. Its ' +
+           'pieces are now rebuilt and checked against the original: writing a save to the cartridge, ' +
+           'starting the sound system and loading sound banks, setting up an arena\'s scenery and ' +
+           'swapping it when the venue changes, rebuilding the ring for a venue, hanging the three ' +
+           'ropes on each side, lighting the models, and keeping the pieces attached to a wrestler ' +
+           'in place as they move. What is left of this layer is mostly the console\'s own start-up ' +
+           'and threading, which the new engine does its own way.',
+    inGame: 'When a match loads, the arena around the ring, the ring itself, its ropes and the light ' +
+            'falling on everything are now set up by rebuilt code, exactly as the original does it.',
+    why: 'This is the stage every match is played on. With it rebuilt, both games\' arenas can be ' +
+         'loaded and mixed by the new engine instead of the console.',
+    look: 'arena',
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
