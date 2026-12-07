@@ -818,6 +818,26 @@ window.AKI_JOURNEY = [
     ],
   },
   {
+    upTo: '632aeeee',
+    title: 'Sound, saves and no console left running',
+    tagline: 'The last emulated instruction is gone; sound, saves and the Controller Pak work natively.',
+    story: 'The native program no longer runs any console code through an emulator: every ' +
+           'routine is either rebuilt by hand or translated to C ahead of time, and the demo, the ' +
+           'menus and a match still leave memory byte-for-byte the same as the original. Sound ' +
+           'came next: the game\'s own audio program for the console\'s sound chip is translated to ' +
+           'C when the engine is built, checked against a reference chip model (no byte differs), ' +
+           'and played through the PC\'s speakers. Saves now go to a file in the same shape as ' +
+           'the cartridge\'s save chip, and the Controller Pak works through a model of the ' +
+           'console\'s controller bus. Finally the game logic that the match, the menus and the ' +
+           'demo still borrowed from the translated code was swapped for checked rebuilt ' +
+           'routines: names, themes, weights, movesets, rope bounces, rumble and the crowd.',
+    inGame: 'A match with crowd noise and entrance music, rumble, ropes that bounce, and a save ' +
+            'file that keeps the game\'s progress between runs.',
+    why: 'What is left on the old path is drawing: building and posing the models and turning them ' +
+         'into pictures. That is the next step, together with the new renderer for modern graphics cards.',
+    look: 'screen',
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
@@ -825,8 +845,8 @@ window.AKI_JOURNEY = [
            'rebuilt and verified so far; Virtual Pro Wrestling 2 is further behind. On the ring, ' +
            'each small square is one function; the raised, bright ones are done. ' +
            'Click one to see what it does.',
-    inGame: 'Still to come: the last pieces of the match code, the console start-up, and putting it all together as one ' +
-            'program that runs a match without the original game behind it.',
+    inGame: 'Still to come: the model and drawing code, a renderer of our own for modern graphics cards, and ' +
+            'running without the original game\'s files behind it.',
     why: 'The finish line is one new game for a modern computer: the wrestlers, arenas, editor ' +
          'parts and systems of both games together, each running through the newest version of ' +
          'every system, free of the old console\'s limits.',
