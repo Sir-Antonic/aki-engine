@@ -795,6 +795,29 @@ window.AKI_JOURNEY = [
     look: 'screen',
   },
   {
+    upTo: 'b30ddda5',
+    title: 'A match on a modern PC',
+    tagline: 'No Mercy boots as a native program and plays a match, step for step the same as the original.',
+    story: 'The rebuilt code now runs as its own program on a PC, with its own window, controls and ' +
+           'renderer. It boots through the intro, the menus and Superstar select, plays the ' +
+           'entrance and then a full player-against-computer match. At every step its memory is ' +
+           'compared with the original game running the same inputs, and it stays identical ' +
+           'byte for byte. Getting into the ring turned up a handful of places where the original ' +
+           'quietly reads leftovers from earlier work (old values on its stack and in its maths ' +
+           'unit); the native code now leaves the same leftovers, so the game makes exactly the ' +
+           'same choices. Ten thousand frames of game logic run in under a second.',
+    inGame: 'Boot, menus, Superstar select, entrances and a match in the arena: all running ' +
+            'natively, with only a small part of the match code still interpreted.',
+    why: 'This is the first time the rebuilt engine carries a whole match on its own. From here ' +
+         'the remaining original code shrinks step by step until no console code is left.',
+    look: 'screen',
+    media: [
+      { file: 'native-match.png', caption: 'A match running natively, memory identical to the original' },
+      { file: 'native-match-ramp.png', caption: 'Ringside: the arena drawn by the native renderer' },
+      { file: 'native-entrance.png', caption: 'The entrance, reached through the native menus' },
+    ],
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
