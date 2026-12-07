@@ -250,8 +250,29 @@
 </main>
 <footer>AKI Engine progress · <a href="classic.html" style="color:var(--white)">Open the classic 3D view</a> (walk the arena, pull the ropes)</footer>
 
-<script src="data.js"></script>
-<script src="journey.js"></script>
+<!-- a newer publish: publish_pages.py stamps dd2b6f98 (the commit) here, on the script URLs and in
+     version.json; the page checks version.json uncached and offers a refresh that skips the browser's copy -->
+<button id="aki-refresh" style="display:none;position:fixed;right:16px;bottom:16px;z-index:9999;padding:10px 16px;
+  border:0;border-radius:6px;background:#e8b923;color:#05070b;font:600 15px Inter,sans-serif;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,0,0,.5)">New version &mdash; refresh</button>
+<script>
+(function () {
+  const mine = 'dd2b6f98', btn = document.getElementById('aki-refresh');
+  const go = v => { const u = new URL(location.href); u.searchParams.set('v', v || Date.now()); location.replace(u); };
+  btn.onclick = () => go(btn.dataset.v);
+  async function check() {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      const v = (await r.json()).v;
+      if (v && v !== mine) { btn.dataset.v = v; btn.style.display = 'block'; }
+    } catch (e) { /* (local preview: no version.json) */ }
+  }
+  check();
+  setInterval(check, 5 * 60 * 1000);
+})();
+</script>
+<script src="data.js?v=dd2b6f98"></script>
+<script src="journey.js?v=dd2b6f98"></script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }
 </script>
