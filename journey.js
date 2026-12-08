@@ -838,6 +838,23 @@ window.AKI_JOURNEY = [
     look: 'screen',
   },
   {
+    upTo: '124e1988',
+    title: 'Phase 2 begins: every game routine rebuilt',
+    tagline: 'Phase 1 is done. No game routine runs from translated console code any more.',
+    story: 'The last of the game\'s own routines that still ran as machine-translated console code ' +
+           'were rebuilt by hand and checked one by one against the original: how a wrestler\'s ' +
+           'model is put together from an appearance record (colours, body type, head and face, ' +
+           'costume parts, title belt), the model\'s textures and recolours, and the small sound ' +
+           'helpers behind menu clicks and effects. The demo, the menus and a match still leave ' +
+           'memory byte-for-byte the same as the original, and the full test run shows no new ' +
+           'differences. What still comes from the console is only its system library: the sound ' +
+           'mixer and a few system calls, all answered by the engine itself.',
+    inGame: 'The whole game - demo, menus, entrances and matches - runs on rebuilt code.',
+    why: 'Phase 2 starts now: running without the original game\'s files and without imitating the ' +
+         'console\'s memory, so the engine can grow past the old limits.',
+    look: 'screen',
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
@@ -845,8 +862,8 @@ window.AKI_JOURNEY = [
            'rebuilt and verified so far; Virtual Pro Wrestling 2 is further behind. On the ring, ' +
            'each small square is one function; the raised, bright ones are done. ' +
            'Click one to see what it does.',
-    inGame: 'Still to come: the model and drawing code, a renderer of our own for modern graphics cards, and ' +
-            'running without the original game\'s files behind it.',
+    inGame: 'Still to come: running without the original game\'s files behind it (phase 2), then ' +
+            'enhancements such as widescreen, higher frame rates and better sound.',
     why: 'The finish line is one new game for a modern computer: the wrestlers, arenas, editor ' +
          'parts and systems of both games together, each running through the newest version of ' +
          'every system, free of the old console\'s limits.',
