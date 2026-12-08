@@ -895,6 +895,30 @@ window.AKI_JOURNEY = [
     look: 'screen',
   },
   {
+    upTo: '4cf1cc1f',
+    title: 'More wrestlers than the cartridge could hold',
+    tagline: 'New wrestlers can be added from a folder, past the original 84 built-in and 18 created ones.',
+    story: 'The cartridge fixes its roster at 84 built-in wrestlers plus 18 created ones. Those sizes, and the ' +
+           'tables behind them, are now settings in one place instead of numbers spread through the code, and the ' +
+           'engine gives the game eight times the console\'s memory to grow into. With the original settings ' +
+           'everything still plays byte-for-byte like before. Each new wrestler is a folder with a short text ' +
+           'file: a built-in wrestler to start from, names, and the group to show up in on Superstar Select. A ' +
+           'saved created wrestler\'s looks and moveset can be dropped in too, so a created wrestler can become a ' +
+           'permanent roster member. New groups appear after the game\'s twelve, and new wrestlers can be picked ' +
+           'and taken into a match like anyone else. Along the way, 40 more of the game\'s smaller routines were ' +
+           'rebuilt, and a new check caught two places where rebuilt code passed too few values to another routine.',
+    inGame: 'Superstar Select lists the added wrestlers in their own groups; picked, they walk out with their own ' +
+            'names and fight like anyone on the roster.',
+    why: 'This is the first of the limits to go. Theme songs, arenas, moves, match types and stories come next, ' +
+         'each made to load from folders the same way.',
+    look: 'screen',
+    media: [
+      { file: 'added-wrestlers.png', caption: 'Two added wrestlers in a new NEWCOMERS group' },
+      { file: 'added-akitest.png', caption: 'A created wrestler made a permanent roster member from its saved files' },
+      { file: 'added-entrance.png', caption: 'An added wrestler\'s entrance card' },
+    ],
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
@@ -902,7 +926,8 @@ window.AKI_JOURNEY = [
            'rebuilt and verified so far; Virtual Pro Wrestling 2 is further behind. On the ring, ' +
            'each small square is one function; the raised, bright ones are done. ' +
            'Click one to see what it does.',
-    inGame: 'Still to come: lifting the console\'s limits (phase 2), then ' +
+    inGame: 'Still to come: lifting the rest of the console\'s limits (music, arenas, moves, match types, ' +
+            'stories), then ' +
             'enhancements such as widescreen, higher frame rates and better sound.',
     why: 'The finish line is one new game for a modern computer: the wrestlers, arenas, editor ' +
          'parts and systems of both games together, each running through the newest version of ' +
