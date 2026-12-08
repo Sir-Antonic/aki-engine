@@ -176,8 +176,18 @@
 
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  #order { display: inline-flex; margin-top: 18px; border: 1px solid var(--line); }
+  #order button { font: 600 13px var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--dim);
+    background: transparent; border: 0; padding: 8px 12px; cursor: pointer; }
+  #order button.on { background: var(--accent); color: var(--black); }
+
   @media (max-width: 720px) {
-    #rail { display: none; }
+    #rail { right: 4px; gap: 2px; max-height: 76vh; overflow-y: auto; scrollbar-width: none; }
+    #rail::-webkit-scrollbar { display: none; }
+    #rail button { width: 10px; height: 6px; }
+    #rail button.sec { height: 10px; margin: 3px 0; }
+    #rail button.on { width: 14px; margin-left: -4px; }
+    #rail button::after { display: none; }
     #replay { top: 54px; right: 12px; width: 44vw; }
     #replay figcaption span { display: none; }
     #score { top: auto; bottom: 0; right: 0; left: 0; justify-content: center; font-size: 13px; }
@@ -218,6 +228,9 @@
       <div class="sub">
         <div class="big"><span id="bigNum"></span> <small>/ <span id="bigAll"></span> functions rebuilt</small></div>
         <p>Virtual Pro Wrestling 2 and WWF No Mercy, taken apart piece by piece and rebuilt to match the originals exactly.</p>
+        <div id="order" role="group" aria-label="Order of the matches">
+          <button type="button" data-o="newest">Newest first</button><button type="button" data-o="oldest">Oldest first</button>
+        </div>
       </div>
       <div class="cue">Scroll to start the show</div>
     </div>
@@ -250,14 +263,14 @@
 </main>
 <footer>AKI Engine progress · <a href="classic.html" style="color:var(--white)">Open the classic 3D view</a> (walk the arena, pull the ropes)</footer>
 
-<!-- a newer publish: publish_pages.py stamps 6061d4f6 (the commit) here, on the script URLs and in
+<!-- a newer publish: publish_pages.py stamps 9cef2b6f (the commit) here, on the script URLs and in
      version.json; the page checks version.json uncached and offers a refresh that skips the browser's copy -->
 <button id="aki-refresh" title="Load the newest version of this page" style="position:fixed;right:12px;bottom:48px;z-index:9999;
   padding:8px 12px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:rgba(5,7,11,.75);color:#fff;
   font:600 13px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5)">&#x21bb; Refresh</button>
 <script>
 (function () {
-  const mine = '6061d4f6', btn = document.getElementById('aki-refresh');
+  const mine = '9cef2b6f', btn = document.getElementById('aki-refresh');
   const go = v => { const u = new URL(location.href); u.searchParams.set('v', v || Date.now()); location.replace(u); };
   btn.onclick = () => go(btn.dataset.v);
   async function check() {
@@ -275,8 +288,8 @@
   setInterval(check, 5 * 60 * 1000);
 })();
 </script>
-<script src="data.js?v=6061d4f6"></script>
-<script src="journey.js?v=6061d4f6"></script>
+<script src="data.js?v=9cef2b6f"></script>
+<script src="journey.js?v=9cef2b6f"></script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }
 </script>
@@ -323,7 +336,16 @@ $('bigNum').textContent = fmt(doneAt(N - 1)); $('bigAll').textContent = fmt(ALL)
 // ---------------- chapter sections
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const dateOf = ch => ch.future ? 'Coming up' : new Date(D.commits[ch.end].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-$('chapters').innerHTML = chapters.map((ch, k) => `
+// (the order: newest first unless the visitor picked oldest; match numbers stay as they are)
+const ORDER = (() => { try { return localStorage.getItem('aki-order') || 'newest'; } catch (e) { return 'newest'; } })();
+const shown = chapters.map((ch, k) => [ch, k]);
+if (ORDER === 'newest') shown.reverse();
+document.querySelectorAll('#order button').forEach(b => {
+  b.classList.toggle('on', b.dataset.o === ORDER);
+  b.setAttribute('aria-pressed', String(b.dataset.o === ORDER));
+  b.onclick = () => { if (b.dataset.o === ORDER) return; try { localStorage.setItem('aki-order', b.dataset.o); } catch (e) {} location.reload(); };
+});
+$('chapters').innerHTML = shown.map(([ch, k]) => `
   <section class="chap" id="match-${k + 1}" data-k="${k}">
     <div class="third">
       <div class="tag">${ch.future ? 'Main event · next' : `Match ${k + 1} · ${dateOf(ch)}`}</div>
@@ -576,7 +598,7 @@ function showReplay(ch) {
     b.onclick = () => $(target).scrollIntoView(); rail.append(b);
   };
   add('Opening', 'open', 'sec', 'open');
-  chapters.forEach((ch, k) => add(`${ch.future ? 'Main event' : `Match ${k + 1}`}: ${ch.title}`, `match-${k + 1}`, '', k));
+  shown.forEach(([ch, k]) => add(`${ch.future ? 'Main event' : `Match ${k + 1}`}: ${ch.title}`, `match-${k + 1}`, '', k));
   add('Tale of the tape', 'tape', 'sec', 'tape');
   add('Every match', 'cardSec', 'sec', 'cardSec');
   add('The mat', 'mat', 'sec', 'mat');
