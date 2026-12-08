@@ -875,6 +875,26 @@ window.AKI_JOURNEY = [
     look: 'screen',
   },
   {
+    upTo: 'a4910b74',
+    title: 'No console code left',
+    tagline: 'Every routine the game runs is now rebuilt code, and created wrestlers are saved again.',
+    story: 'The Controller Pak, where the game keeps created wrestlers, was the last big system still ' +
+           'running as translated console code. Its whole file system was rebuilt and checked routine by ' +
+           'routine: finding, creating, reading, writing and deleting notes, repairing a damaged pak, ' +
+           'and the Transfer Pak calls. A blank pak is now formatted the way the console does it, so ' +
+           'saving created wrestlers works again, and each one is also written as its own readable ' +
+           'looks and moveset file. The last translated routine, a small menu-start step that reads ' +
+           'two values its caller never set, was rebuilt with those values handed over exactly as the ' +
+           'original leaves them. The engine is now built without any translated console code at all, ' +
+           'including the sound chip\'s program: the demo, the menus, a match and a pak save run ' +
+           'entirely on rebuilt code and still give byte-for-byte the same memory and sound.',
+    inGame: 'Nothing from the console runs any more: every routine is rebuilt, and created wrestlers ' +
+            'save and load from the Controller Pak and their own files.',
+    why: 'The next step lifts the console\'s limits: the engine now has eight times the console\'s ' +
+         'memory, with room for more wrestlers, moves, music and arenas than the original allowed.',
+    look: 'screen',
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
@@ -882,7 +902,7 @@ window.AKI_JOURNEY = [
            'rebuilt and verified so far; Virtual Pro Wrestling 2 is further behind. On the ring, ' +
            'each small square is one function; the raised, bright ones are done. ' +
            'Click one to see what it does.',
-    inGame: 'Still to come: running without the original game\'s files behind it (phase 2), then ' +
+    inGame: 'Still to come: lifting the console\'s limits (phase 2), then ' +
             'enhancements such as widescreen, higher frame rates and better sound.',
     why: 'The finish line is one new game for a modern computer: the wrestlers, arenas, editor ' +
          'parts and systems of both games together, each running through the newest version of ' +
