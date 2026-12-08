@@ -855,6 +855,26 @@ window.AKI_JOURNEY = [
     look: 'screen',
   },
   {
+    upTo: '1b87cb85',
+    title: 'The sound engine rebuilt',
+    tagline: 'The console\'s own sound library now runs as rebuilt code too.',
+    story: 'The last big piece of console code the game leaned on was its sound library: the part ' +
+           'that turns music and sound effects into the list of mixing jobs for the sound chip. ' +
+           'All of it was rebuilt and checked against the original routine by routine: starting and ' +
+           'stopping voices, volume and pan fades, pitch, decoding compressed samples, looping, the ' +
+           'reverb with its delay lines and filters, and the cache that streams samples from the ' +
+           'cartridge. Alongside it came the match\'s sound side: the sounds and camera cues tied to ' +
+           'each move\'s frames, crowd reactions and cheers, and the volume that falls off with the ' +
+           'camera\'s distance. A 20,000-frame demo now gives byte-for-byte the same sound file ' +
+           '(38 MB) and the same memory as before, and so do the menus and a match. Along the way ' +
+           'two subtle mistakes were caught that the routine-by-routine checks alone had missed.',
+    inGame: 'Music, sound effects, crowd and reverb all come from rebuilt code. Translated console ' +
+            'code now runs only a few hundred times in a whole match, down from over 23,000.',
+    why: 'With sound rebuilt, the engine can later get its own mixer: better quality sound, more ' +
+         'voices and new music, without the old chip\'s limits.',
+    look: 'screen',
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
