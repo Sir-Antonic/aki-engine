@@ -919,6 +919,24 @@ window.AKI_JOURNEY = [
     ],
   },
   {
+    upTo: '6c7b1f1e',
+    title: 'Your own music',
+    tagline: 'Theme songs can be added from a folder, in WAV, MP3, OGG or FLAC.',
+    story: 'The cartridge holds a fixed set of theme songs, all in the console\'s own sound format. Now any song ' +
+           'dropped into the music folder joins them: WAV, MP3, OGG and FLAC files are read by the engine itself, ' +
+           'and there is no cap on how many. An added wrestler can name its theme in its text file, and the ' +
+           'Smackdown Mall\'s superstar options list the new songs next to the originals, so any wrestler, ' +
+           'created ones included, can walk out to them. Edits made to added wrestlers are now saved with the ' +
+           'game, each in its own folder under the wrestler\'s name.',
+    inGame: 'The Music list in the superstar options shows the added songs after the original ones; pick one ' +
+            'and that wrestler enters to it.',
+    why: 'Theme songs were the second limit to go. Arenas are next, then moves, match types and stories.',
+    look: 'screen',
+    media: [
+      { file: 'own-music.png', caption: 'Added songs (ZZ EXTRA, T) in the superstar options Music list' },
+    ],
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
