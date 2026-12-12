@@ -937,6 +937,55 @@ window.AKI_JOURNEY = [
     ],
   },
   {
+    upTo: '66b8e21e',
+    title: 'Your own arenas',
+    tagline: 'New arenas can be added from a folder, with their own look, ropes and music.',
+    story: 'Arenas were the third limit to go. An added arena is a folder of pictures with a short text file: ' +
+           'its name, its rope colours, the songs that can play there, and the textures for the ring, the ' +
+           'turnbuckle pads, the posts and the barricades. The arena list now scrolls past the screen, and ' +
+           'the names are drawn in the game\'s own menu lettering, which was redrawn and cleaned up for every ' +
+           'letter, digit and sign so any name looks right.',
+    inGame: 'Added arenas show up in the arena list next to the original ones; pick one and the match is ' +
+            'played in it, with its ring and ropes.',
+    why: 'Arenas were the third limit to go; moves, match types and stories came next.',
+    look: 'arena',
+  },
+  {
+    upTo: '556dd823',
+    title: 'Added content works everywhere',
+    tagline: 'Added wrestlers and moves now work in every mode, and Create a Superstar has more pages.',
+    story: 'Added wrestlers are no longer just for a plain exhibition: random picks, the Royal Rumble, ' +
+           'Survival and the computer\'s own picks all use them, including wrestlers who join a Rumble late. ' +
+           'Create a Superstar gains extra Edit Work pages past the original 18 slots, filled from spare added ' +
+           'wrestlers, and renaming a created wrestler in the game updates its text file. Added wrestlers can ' +
+           'have their own face pictures, and the number of portraits grew from 28 to 896. New moves can be ' +
+           'added from files too, with no cap on how many.',
+    inGame: 'Pick added wrestlers in any mode, give them added moves, and see their own faces in the editor.',
+    why: 'A new feature only counts if it works everywhere the original content does.',
+    look: 'screen',
+  },
+  {
+    upTo: '7186a9dc',
+    title: 'Your own stories',
+    tagline: 'Write a story in a text file and play it from Single Play, with the game\'s own cutscenes.',
+    story: 'Single Play now has a Custom Stories menu. A story is a text file with chapters. Each chapter ' +
+           'names its match by type (one on one, tag, triple threat, handicap, cage, ladder, guest referee, ' +
+           'four way, iron man or Royal Rumble), the opponents, the partner and the referee, and an arena, ' +
+           'added arenas included. A Royal Rumble can set exact entry numbers, such as a surprise wrestler ' +
+           'at number 30. Between matches the game\'s own cutscenes play, with your own lines and your own ' +
+           'cast. Run-ins can happen at a set time, and in-match promos stop the match: the camera swings to ' +
+           'the speaker, who talks into the game\'s own microphone in a speech bubble, then drops it, and the ' +
+           'camera follows them to the ring.',
+    inGame: 'Single Play > Custom Stories lists the stories in the stories folder; pick one and play its ' +
+            'chapters in order.',
+    why: 'Stories were the fourth limit to go. Championships, match types and bigger matches are left.',
+    look: 'screen',
+    media: [
+      { file: 'custom-stories-menu.png', caption: 'The Custom Stories list in Single Play' },
+      { file: 'custom-story-line.png', caption: 'A cutscene line from a custom story' },
+    ],
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
@@ -944,9 +993,8 @@ window.AKI_JOURNEY = [
            'rebuilt and verified so far; Virtual Pro Wrestling 2 is further behind. On the ring, ' +
            'each small square is one function; the raised, bright ones are done. ' +
            'Click one to see what it does.',
-    inGame: 'Still to come: lifting the rest of the console\'s limits (music, arenas, moves, match types, ' +
-            'stories), then ' +
-            'enhancements such as widescreen, higher frame rates and better sound.',
+    inGame: 'Still to come: lifting the last of the console\'s limits (championships, match types, ' +
+            'bigger matches), then enhancements such as widescreen, higher frame rates and better sound.',
     why: 'The finish line is one new game for a modern computer: the wrestlers, arenas, editor ' +
          'parts and systems of both games together, each running through the newest version of ' +
          'every system, free of the old console\'s limits.',
