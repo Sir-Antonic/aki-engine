@@ -986,6 +986,26 @@ window.AKI_JOURNEY = [
     ],
   },
   {
+    upTo: 'bf33b1ac',
+    title: 'Every routine ported',
+    tagline: 'The original game\'s code no longer runs at all: every routine is accounted for.',
+    story: 'All 3,493 of No Mercy\'s routines are now accounted for. Each one is either rewritten by hand in ' +
+           'C and tested against the original running in an emulator, routine by routine; or answered by the ' +
+           'engine\'s own runtime (the console\'s operating-system pieces: threads, cartridge reads, ' +
+           'messages); or proven never to run, with the reason written down. A profiled run of 8,000 frames ' +
+           '(title screens, menus, a full match, music and sound) executed zero instructions of the original ' +
+           'game\'s code, and the automatic translation fallback is now empty. The last stretch ported about ' +
+           '30 main-code routines and 11 from the overlays, such as the check that a wrestler\'s parts are ' +
+           'ready and the pick of the entrance theme. Every gap the mutation tests found was closed, and the ' +
+           'test suite got about five times faster.',
+    inGame: 'Nothing looks different: that is the point. The match on screen runs entirely on new code.',
+    why: 'This is the end of the porting phase. From here the game is ours to change.',
+    look: 'screen',
+    media: [
+      { file: 'zero-original-code-match.png', caption: 'A match running with none of the original game\'s code' },
+    ],
+  },
+  {
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
