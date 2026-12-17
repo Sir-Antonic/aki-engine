@@ -986,7 +986,7 @@ window.AKI_JOURNEY = [
     ],
   },
   {
-    upTo: 'bf33b1ac',
+    upTo: '0f0f73c8',
     title: 'Every routine ported',
     tagline: 'The original game\'s code no longer runs at all: every routine is accounted for.',
     story: 'All 3,493 of No Mercy\'s routines are now accounted for. Each one is either rewritten by hand in ' +
@@ -1009,12 +1009,16 @@ window.AKI_JOURNEY = [
     upTo: null,
     title: 'The road ahead',
     tagline: 'Where the journey stands today.',
-    story: AKI_NM_DONE.funcs + ' of No Mercy\'s functions, and ' + AKI_NM_DONE.code + ' of its code, have been ' +
-           'rebuilt and verified so far; Virtual Pro Wrestling 2 is further behind. On the ring, ' +
-           'each small square is one function; the raised, bright ones are done. ' +
+    story: 'No Mercy is fully ported: every routine is rebuilt in new code, answered by the engine\'s own ' +
+           'runtime, or proven never to run, and the game runs without any of its original code. ' +
+           AKI_NM_DONE.funcs + ' of its functions, and ' + AKI_NM_DONE.code + ' of its code, are also checked ' +
+           'routine by routine against the original by the tests; Virtual Pro Wrestling 2 is further behind. ' +
+           'On the ring, each small square is one function; the raised, bright ones are the tested ones. ' +
            'Click one to see what it does.',
-    inGame: 'Still to come: lifting the last of the console\'s limits (championships, match types, ' +
-            'bigger matches), then enhancements such as widescreen, higher frame rates and better sound.',
+    inGame: 'Next: the game running without the cartridge\'s data in memory, saves of its own, and the last ' +
+            'of the console\'s limits (stories, championships, match types, bigger matches); then ' +
+            'enhancements such as widescreen, higher frame rates and better sound; then Virtual Pro ' +
+            'Wrestling 2 on the same engine.',
     why: 'The finish line is one new game for a modern computer: the wrestlers, arenas, editor ' +
          'parts and systems of both games together, each running through the newest version of ' +
          'every system, free of the old console\'s limits.',

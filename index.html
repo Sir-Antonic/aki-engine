@@ -263,14 +263,14 @@
 </main>
 <footer>AKI Engine progress · <a href="classic.html" style="color:var(--white)">Open the classic 3D view</a> (walk the arena, pull the ropes)</footer>
 
-<!-- a newer publish: publish_pages.py stamps f02fe722 (the commit) here, on the script URLs and in
+<!-- a newer publish: publish_pages.py stamps 69b52472 (the commit) here, on the script URLs and in
      version.json; the page checks version.json uncached and offers a refresh that skips the browser's copy -->
 <button id="aki-refresh" title="Load the newest version of this page" style="position:fixed;right:12px;bottom:48px;z-index:9999;
   padding:8px 12px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:rgba(5,7,11,.75);color:#fff;
   font:600 13px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5)">&#x21bb; Refresh</button>
 <script>
 (function () {
-  const mine = 'f02fe722', btn = document.getElementById('aki-refresh');
+  const mine = '69b52472', btn = document.getElementById('aki-refresh');
   const go = v => { const u = new URL(location.href); u.searchParams.set('v', v || Date.now()); location.replace(u); };
   btn.onclick = () => go(btn.dataset.v);
   async function check() {
@@ -288,8 +288,8 @@
   setInterval(check, 5 * 60 * 1000);
 })();
 </script>
-<script src="data.js?v=f02fe722"></script>
-<script src="journey.js?v=f02fe722"></script>
+<script src="data.js?v=69b52472"></script>
+<script src="journey.js?v=69b52472"></script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }
 </script>
@@ -370,7 +370,7 @@ document.querySelectorAll('.chap .more').forEach(b => b.onclick = () => {
   const day = i => new Date(D.commits[i].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const lastDate = new Date(D.commits[N - 1].date), weekAgo = lastDate - 7 * 864e5;
   const wk = D.commits.findIndex(c => new Date(c.date) >= weekAgo);
-  const ROWS = ['Rebuilt', 'In the game', 'Done', 'Code done', 'By part', 'Last 7 days', 'First piece', 'Latest piece'];
+  const ROWS = ['Rebuilt', 'In the game', 'Done', 'Accounted for', 'Code done', 'By part', 'Last 7 days', 'First piece', 'Latest piece'];
   const side = (g, cls, corner, first) => {
     const cov = g.covered[N - 1], n = cov.length, pct = n / g.total * 100;
     const size = g.size || [], part = g.part || [], parts = g.parts || [];
@@ -387,6 +387,7 @@ document.querySelectorAll('.chap .more').forEach(b => b.onclick = () => {
       <div class="row" data-l="Rebuilt"><div><div class="val">${fmt(n)}</div><div class="meter"><i style="width:${Math.max(pct, .6)}%"></i></div><div class="note">functions rebuilt and checked against the original</div></div></div>
       ${row('In the game', fmt(g.total), 'functions in the original cartridge')}
       ${row('Done', pct.toFixed(1) + '%', 'of every function, menus included')}
+      ${row('Accounted for', g.accounted ? (g.accounted / g.total * 100).toFixed(1) + '%' : '—', 'rebuilt, or proven never to run in the new engine')}
       ${insAll ? row('Code done', (insDone / insAll * 100).toFixed(1) + '%', `${fmt(insDone)} of ${fmt(insAll)} instructions: big functions weigh more`) : row('Code done', '—', '')}
       <div class="row" data-l="By part"><div class="parts">${per || '—'}</div></div>
       ${row('Last 7 days', '+' + fmt(week), 'functions rebuilt this past week')}
